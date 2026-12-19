@@ -1,0 +1,37 @@
+/* Dashboard reports only: never change the interactive screen layout. */
+.teacher360-print-chart { display: none; }
+
+@page { margin: 10mm; }
+
+@media print {
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body { color: #18212b; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main.w { box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding: 0; }
+  .teacher360-qr, .teacher360-qr-dialog, nav.didactics-language, .teacher360-downloads { display: none !important; }
+  main.w .grid { display: block; min-width: 0; }
+  main.w .c {
+    box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
+    margin: 0 0 5mm; padding: 3mm; background: #fff;
+    overflow: visible !important; break-inside: avoid; page-break-inside: avoid;
+  }
+  main.w h1 { font-size: 21pt !important; margin: 0 0 2mm !important; letter-spacing: normal !important; }
+  main.w h2 { font-size: 15pt !important; margin: 0 0 2mm !important; letter-spacing: normal !important; break-after: avoid; }
+  main.w p { margin: 0 0 2mm; }
+  main.w .pills { gap: 1.5mm; }
+  main.w .pill { font-size: 9pt; padding: 1mm 2mm; }
+  main.w .chart, main.w .teacher360-timing-chart { height: auto !important; min-width: 0; overflow: visible !important; }
+  main.w .chart canvas, main.w .teacher360-timing-chart canvas { max-width: 100% !important; height: auto !important; }
+  main.w canvas.teacher360-print-chart {
+    display: block; width: 100%; max-width: 185mm !important;
+    height: auto !important; margin: 0 auto; break-inside: avoid;
+  }
+  main.w canvas.teacher360-print-source { display: none !important; }
+  /* Omit the empty timing plot, but keep the existing no-data message. */
+  main.w .teacher360-timing-chart.teacher360-no-timing { display: none !important; }
+  #table { min-width: 0; max-width: 100%; overflow: visible !important; }
+  #table table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8.5pt; line-height: 1.2; }
+  #table th, #table td { padding: 1.5mm 1mm; overflow-wrap: anywhere; white-space: normal; vertical-align: middle; }
+  #table th:first-child, #table td:first-child { width: 27%; text-align: left; }
+  #table thead { display: table-header-group; }
+  #table tr { break-inside: avoid; page-break-inside: avoid; }
+}
