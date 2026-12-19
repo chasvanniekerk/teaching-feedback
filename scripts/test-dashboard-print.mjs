@@ -45,10 +45,22 @@ try {
       const columns = await page.locator('#table thead th').count();
       assert.equal(columns, scenario === 'full' ? 10 : scenario === 'sparse' ? 3 : 1);
       const dataBefore = await page.evaluate(() => JSON.stringify(['a', 'b', 'timingChart'].map(id => Chart.getChart(id)?.data)));
+      await page.evaluate(() => Chart.register({
+        id: 'teacher360PrintRegressionProbe',
+        beforeInit(chart) {
+          window.printChartStyles.push({
+            type: chart.config.type,
+            datasets: chart.data.datasets.map(d => ({
+              borderWidth: d.borderWidth, pointRadius: d.pointRadius, pointBorderWidth: d.pointBorderWidth
+            }))
+          });
+        }
+      }));
       for (const landscape of [false, true]) {
         // Chromium's actual print lifecycle prepares copies. Inspect in that
         // event and then export, rather than testing only CSS media emulation.
         await page.evaluate(() => {
+          window.printChartStyles = [];
           window.addEventListener('beforeprint', () => {
             window.printCopies = Array.from(document.querySelectorAll('.teacher360-print-chart'), copy => ({
               width: copy.width, height: copy.height,
@@ -60,7 +72,14 @@ try {
         await page.pdf({ path: file, format: 'A4', landscape, printBackground: true, displayHeaderFooter: false });
         const copies = await page.evaluate(() => window.printCopies);
         assert.equal(copies.length, language === '-es' && scenario === 'full' ? 3 : 2);
-        assert(copies.every(c => c.width === 1440 && c.visiblePixelCount > 1000), 'print copies must contain rendered charts');
+        assert(copies.every((c, i) => c.width === (i < 2 ? 2160 : 1440) && c.visiblePixelCount > 1000), 'print copies must contain rendered charts at the requested resolution');
+        const radarStyles = (await page.evaluate(() => window.printChartStyles)).filter(c => c.type === 'radar');
+        assert.equal(radarStyles.length, 2);
+        for (const chart of radarStyles) {
+          for (const dataset of chart.datasets) {
+            assert.deepEqual(dataset, { borderWidth: 1.25, pointRadius: 1.75, pointBorderWidth: 0.75 });
+          }
+        }
         assert.equal(await page.locator('.teacher360-print-chart').count(), 0, 'print copies must be removed after printing');
         assert.equal(await page.locator('#table').innerText(), screen);
         assert.equal(await page.evaluate(() => JSON.stringify(['a', 'b', 'timingChart'].map(id => Chart.getChart(id)?.data))), dataBefore);

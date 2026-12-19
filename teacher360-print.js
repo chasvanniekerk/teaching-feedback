@@ -36,6 +36,11 @@
       const options = clone(original.config.options);
       if (radar) {
         data.labels = data.labels.map(wrapLabel);
+        for (const dataset of data.datasets) {
+          dataset.borderWidth = 1.25;
+          dataset.pointRadius = 1.75;
+          dataset.pointBorderWidth = 0.75;
+        }
         options.scales.r.pointLabels.font.size = 12;
         options.scales.r.pointLabels.color = '#18212b';
         options.scales.r.ticks.color = '#46515c';
@@ -45,7 +50,7 @@
       options.responsive = false;
       options.maintainAspectRatio = false;
       options.animation = false;
-      options.devicePixelRatio = 2;
+      options.devicePixelRatio = radar ? 3 : 2;
 
       const offscreen = document.createElement('canvas');
       offscreen.width = 720;
